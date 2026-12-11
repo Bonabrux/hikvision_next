@@ -92,6 +92,7 @@ class ISAPIDeviceInfo:
     device_type: str = ""
     is_nvr: bool = False
     is_security_panel: bool = False  # True for AX Hybrid/Hybrid PRO/PRO intrusion alarm panels
+    is_gate: bool = False  # True for gate openers / barriers (AccessControl GateDialAndInfo)
 
 
 @dataclass
@@ -109,6 +110,7 @@ class CapabilitiesInfo:
     output_ports: int = 0
     partitions: int = 0  # number of partitions (areas) on a security control panel
     zones: int = 0  # number of zones on a security control panel
+    gate_commands: list[str] = field(default_factory=list)  # RemoteControl/door cmd options
 
 
 @dataclass

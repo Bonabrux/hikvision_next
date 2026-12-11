@@ -21,6 +21,7 @@ CONF_POLLING_INTERVAL: Final = "polling_interval"
 EVENTS_COORDINATOR: Final = "events"
 SECONDARY_COORDINATOR: Final = "secondary"
 SECURITY_COORDINATOR: Final = "security"
+GATE_COORDINATOR: Final = "gate"
 HOLIDAY_MODE = "holiday_mode"
 SECURITY_HOST_STATUS = "security_host_status"
 

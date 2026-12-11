@@ -141,6 +141,19 @@ class ISAPIClient:
         self.capabilities.output_ports = int(deep_get(capabilities, "SysCap.IOCap.IOOutputPortNums", 0))
         self.capabilities.support_alarm_server = bool(await self.get_alarm_server())
 
+        # Gate openers (e.g. DS-K3GL606WX sliding gate) also answer SecurityCP/capabilities
+        # (with no partitions), so they must be recognised before the security panel check.
+        if str_to_bool(capabilities.get("isSupportAccessControlCap", "false")):
+            acs_cap = (await self.request(GET, "AccessControl/capabilities")).get("AccessControl", {})
+            if str_to_bool(acs_cap.get("isSupportGateDialAndInfo", "false")) and str_to_bool(
+                acs_cap.get("isSupportRemoteControlDoor", "false")
+            ):
+                self.device_info.is_gate = True
+                door_cap = await self.request(GET, "AccessControl/RemoteControl/door/capabilities")
+                commands = deep_get(door_cap, "RemoteControlDoor.cmd.@opt", "") or ""
+                self.capabilities.gate_commands = [c for c in commands.split(",") if c]
+                return
+
         security_cp_cap = (await self._security_cp_request(GET, "SecurityCP/capabilities")).get("SecurityCPCap")
         if security_cp_cap:
             self.device_info.is_security_panel = True
@@ -1089,6 +1102,35 @@ class ISAPIClient:
             path,
         )
         await self.request(PUT, "Event/notification/httpHosts", present="xml", data=xml, use_forbidden_cache=False)
+
+    async def get_gate_status(self) -> dict:
+        """Get gate opener position, power supply and motor controller status."""
+        work = json.loads(
+            await self.request(GET, "AccessControl/AcsWorkStatus?format=json", present="json") or "{}"
+        ).get("AcsWorkStatus", {})
+        door = (work.get("doorRealStatusList") or [{}])[0].get("doorRealStatus") or [None]
+        parts = deep_get(
+            await self.request(GET, "AccessControl/GateRelatedPartsStatus"),
+            "GateRelatedPartsStatus.MasterChannelController",
+            {},
+        ) or {}
+        return {
+            "status": door[0],  # close, halfOpen, open, keepOpen, lock
+            "ac_power": work.get("powerSupplyStatus") == "ACPowerSupply" if "powerSupplyStatus" in work else None,
+            "battery_low": work.get("batteryLowVoltage"),
+            "temperature": float(parts["caseTemp"]) if parts.get("caseTemp") else None,
+            "emergency_stop": parts["emergencyStopStatus"] != "notTrigger" if "emergencyStopStatus" in parts else None,
+        }
+
+    async def gate_command(self, cmd: str, door_id: int = 1) -> None:
+        """Send a remote control command (trigger, pedestrian, keepOpen, ...) to a gate opener."""
+        xml = (
+            '<RemoteControlDoor version="2.0" xmlns="http://www.isapi.org/ver20/XMLSchema">'
+            f"<cmd>{cmd}</cmd></RemoteControlDoor>"
+        )
+        await self.request(
+            PUT, f"AccessControl/RemoteControl/door/{door_id}", present="xml", data=xml, use_forbidden_cache=False
+        )
 
     async def reboot(self):
         """Reboot device."""

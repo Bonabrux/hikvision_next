@@ -10,7 +10,8 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import slugify
 
 from . import HikvisionConfigEntry
-from .const import EVENTS, SECURITY_COORDINATOR, SECURITY_HOST_STATUS, ZONE_DEVICE_CLASS
+from .const import EVENTS, GATE_COORDINATOR, SECURITY_COORDINATOR, SECURITY_HOST_STATUS, ZONE_DEVICE_CLASS
+from .gate import GateEntity
 from .hikvision_device import HikvisionDevice
 from .isapi import EventInfo, Peripheral, Zone
 from .isapi.const import EVENT_IO
@@ -68,7 +69,36 @@ async def async_setup_entry(
         if peripheral.mains_power is not None:
             entities.append(PeripheralMainsPowerSensor(device, coordinator, peripheral))
 
+    gate_coordinator = device.coordinators.get(GATE_COORDINATOR)
+    if gate_coordinator:
+        for key, device_class in GATE_BINARY_SENSORS.items():
+            if gate_coordinator.data.get(key) is not None:
+                entities.append(GateBinarySensor(gate_coordinator, key, device_class))
+
     async_add_entities(entities)
+
+
+GATE_BINARY_SENSORS = {
+    "ac_power": BinarySensorDeviceClass.POWER,
+    "battery_low": BinarySensorDeviceClass.BATTERY,
+    "emergency_stop": BinarySensorDeviceClass.SAFETY,
+}
+
+
+class GateBinarySensor(GateEntity, BinarySensorEntity):
+    """Gate opener power / safety status."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator, key: str, device_class: BinarySensorDeviceClass) -> None:
+        """Initialize."""
+        super().__init__(coordinator, key)
+        self._attr_device_class = device_class
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return the state."""
+        return self.value
 
 
 class EventBinarySensor(BinarySensorEntity):

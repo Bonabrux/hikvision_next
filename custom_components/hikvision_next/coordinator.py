@@ -27,6 +27,8 @@ from .isapi.const import ZONE_CATEGORY_TAMPER, ZONE_DETECTOR_CATEGORY
 SCAN_INTERVAL_EVENTS = timedelta(seconds=120)
 SCAN_INTERVAL_HOLIDAYS = timedelta(minutes=60)
 SCAN_INTERVAL_SECURITY = timedelta(seconds=30)
+# A sliding gate takes ~15-30s to travel, so poll often enough to see it move.
+SCAN_INTERVAL_GATE = timedelta(seconds=5)
 
 ARMING_RECONNECT_DELAY = 5
 ARMING_MAX_RECONNECT_DELAY = 60
@@ -235,6 +237,29 @@ class SecurityCoordinator(DataUpdateCoordinator):
             self.device.handle_exception(ex, "Cannot fetch security host status")
 
         return data
+
+
+class GateCoordinator(DataUpdateCoordinator):
+    """Manage fetching position/power status from a gate opener."""
+
+    def __init__(self, hass: HomeAssistant, device, interval_override: int | None = None) -> None:
+        """Initialize."""
+        self.device = device
+
+        super().__init__(
+            hass,
+            _LOGGER,
+            name=DOMAIN,
+            update_interval=_resolve_update_interval(interval_override, SCAN_INTERVAL_GATE),
+        )
+
+    async def _async_update_data(self):
+        """Update data via ISAPI."""
+        try:
+            return await self.device.get_gate_status()
+        except Exception as ex:  # pylint: disable=broad-except
+            self.device.handle_exception(ex, "Cannot fetch gate status")
+            return {}
 
 
 def _zone_is_triggered(zone) -> bool:

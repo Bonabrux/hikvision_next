@@ -88,6 +88,15 @@
       },
       "zone_is_via_repeater": {
         "name": "Vía repetidor"
+      },
+      "gate_ac_power": {
+        "name": "Alimentación 220V"
+      },
+      "gate_battery_low": {
+        "name": "Batería baja"
+      },
+      "gate_emergency_stop": {
+        "name": "Parada de emergencia"
       }
     },
     "switch": {
@@ -132,6 +141,12 @@
       },
       "io": {
         "name": "Entrada de alarma {io_port_id}"
+      },
+      "gate_keep_open": {
+        "name": "Mantener abierto"
+      },
+      "gate_lock": {
+        "name": "Bloqueo"
       }
     },
     "camera": {
@@ -193,11 +208,32 @@
       },
       "peripheral_temperature": {
         "name": "Temperatura"
+      },
+      "gate_status": {
+        "name": "Estado del portón",
+        "state": {
+          "close": "Cerrado",
+          "halfOpen": "Entreabierto",
+          "open": "Abierto",
+          "keepOpen": "Mantenido abierto",
+          "lock": "Bloqueado"
+        }
+      },
+      "gate_temperature": {
+        "name": "Temperatura del controlador"
       }
     },
     "image": {
       "snapshot": {
         "name": "Captura {camera}"
+      }
+    },
+    "button": {
+      "gate_trigger": {
+        "name": "Pulsador (paso a paso)"
+      },
+      "gate_pedestrian": {
+        "name": "Apertura peatonal"
       }
     }
   }

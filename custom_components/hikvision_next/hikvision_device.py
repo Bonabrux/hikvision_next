@@ -22,11 +22,18 @@ from .const import (
     DOMAIN,
     EVENTS,
     EVENTS_COORDINATOR,
+    GATE_COORDINATOR,
     RTSP_PORT_FORCED,
     SECONDARY_COORDINATOR,
     SECURITY_COORDINATOR,
 )
-from .coordinator import EventsCoordinator, SecondaryCoordinator, SecurityArmingListener, SecurityCoordinator
+from .coordinator import (
+    EventsCoordinator,
+    GateCoordinator,
+    SecondaryCoordinator,
+    SecurityArmingListener,
+    SecurityCoordinator,
+)
 from .isapi import (
     EventInfo,
     IPCamera,
@@ -96,6 +103,10 @@ class HikvisionDevice(ISAPIClient):
             )
             self.arming_listener = SecurityArmingListener(self.hass, self)
             self.arming_listener.async_start()
+        elif self.device_info.is_gate:
+            self.coordinators[GATE_COORDINATOR] = GateCoordinator(
+                self.hass, self, interval_override=self.polling_interval
+            )
         else:
             # init events supported by integration
             self.events_info = self.get_device_event_capabilities()
