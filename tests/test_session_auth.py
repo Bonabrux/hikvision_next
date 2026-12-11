@@ -125,9 +125,9 @@ async def test_detect_auth_method_uses_digest_when_advertised():
     )
 
     isapi = ISAPIClient(TEST_HOST, "admin", "secret")
-    await isapi._detect_auth_method()  # noqa: SLF001
+    await isapi._detect_auth_method()
 
-    assert isinstance(isapi._auth_method, httpx.DigestAuth)  # noqa: SLF001
+    assert isinstance(isapi._auth_method, httpx.DigestAuth)
     assert route.call_count == 1
     assert "Authorization" not in route.calls[0].request.headers
 
@@ -143,10 +143,10 @@ async def test_detect_auth_method_caches_noop_auth_when_no_challenge():
     route = respx.get(f"{TEST_HOST}/ISAPI/System/deviceInfo").respond(status_code=200, text="<DeviceInfo/>")
 
     isapi = ISAPIClient(TEST_HOST, "admin", "secret")
-    await isapi._detect_auth_method()  # noqa: SLF001
+    await isapi._detect_auth_method()
 
-    assert isinstance(isapi._auth_method, httpx.Auth)  # noqa: SLF001
-    assert not isinstance(isapi._auth_method, (httpx.BasicAuth, httpx.DigestAuth, SessionLoginAuth))  # noqa: SLF001
+    assert isinstance(isapi._auth_method, httpx.Auth)
+    assert not isinstance(isapi._auth_method, (httpx.BasicAuth, httpx.DigestAuth, SessionLoginAuth))
 
     # request() must not re-probe now that an auth method (even a no-op one) is cached.
     result = await isapi.request("GET", "System/deviceInfo", present="text")
@@ -174,7 +174,7 @@ async def test_request_keeps_digest_when_it_works():
     result = await isapi.request("GET", "System/deviceInfo", present="text")
 
     assert result == "<DeviceInfo/>"
-    assert isinstance(isapi._auth_method, httpx.DigestAuth)  # noqa: SLF001
+    assert isinstance(isapi._auth_method, httpx.DigestAuth)
     assert not session_login_route.called
 
 
@@ -212,7 +212,7 @@ async def test_request_falls_back_to_session_login_after_real_401():
     result = await isapi.request("GET", "System/deviceInfo", present="text")
 
     assert result == "<DeviceInfo/>"
-    assert isinstance(isapi._auth_method, SessionLoginAuth)  # noqa: SLF001
+    assert isinstance(isapi._auth_method, SessionLoginAuth)
 
 
 @respx.mock

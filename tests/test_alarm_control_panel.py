@@ -1,17 +1,18 @@
 """Tests for security control panel (SecurityCP) partitions and zones."""
 
-import respx
+import homeassistant.helpers.entity_registry as er
 import pytest
-from homeassistant.core import HomeAssistant
+import respx
 from homeassistant.components.alarm_control_panel import DOMAIN as ALARM_DOMAIN
 from homeassistant.components.alarm_control_panel.const import AlarmControlPanelState
 from homeassistant.const import ATTR_ENTITY_ID, SERVICE_ALARM_ARM_AWAY, SERVICE_ALARM_ARM_HOME, SERVICE_ALARM_DISARM
+from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
-import homeassistant.helpers.entity_registry as er
+
 from custom_components.hikvision_next.hikvision_device import HikvisionDevice
 from custom_components.hikvision_next.notifications import EventNotificationsView
-from tests.test_notifications import mock_event_notification
 from tests.conftest import TEST_HOST
+from tests.test_notifications import mock_event_notification
 
 SERIAL = "ds_pha96_mm000000000000000000000"
 
@@ -67,7 +68,7 @@ async def test_security_panel_initial_state(
 
     garage_smoke = hass.states.get(f"binary_sensor.{SERIAL}_zone_3")
     assert garage_smoke.state == "off"
-    assert garage_smoke.attributes["bypassed"] is True
+    assert hass.states.get(f"switch.{SERIAL}_zone_3_bypassed").state == "on"
     assert garage_smoke.attributes["battery_low"] is True
 
 

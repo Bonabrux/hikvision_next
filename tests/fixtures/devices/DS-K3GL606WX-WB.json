@@ -1,0 +1,296 @@
+{
+ "data": {
+  "ISAPI": {
+   "System/deviceInfo": {
+    "response": {
+     "DeviceInfo": {
+      "@version": "2.0",
+      "@xmlns": "http://www.isapi.org/ver20/XMLSchema",
+      "deviceName": "Porton Casa",
+      "deviceID": "GQ0000000",
+      "deviceDescription": "PersonnelChannel",
+      "deviceLocation": "hangzhou",
+      "systemContact": "Hikvision.China",
+      "model": "DS-K3GL606WX-WB",
+      "serialNumber": "DS-K3GL606WX-WB00000000V000000ENGQ0000000",
+      "OEMCode": "1",
+      "macAddress": "69:e0:93:60:9a:27",
+      "firmwareVersion": "V3.9.2",
+      "firmwareReleasedDate": "build 260203",
+      "encoderVersion": "V3.9.2",
+      "encoderReleasedDate": "build 260203",
+      "bootVersion": "V2.0.0",
+      "hardwareVersion": "V1.0.0",
+      "deviceType": "PersonnelChannel",
+      "subDeviceType": "slidingGateOpener",
+      "marketType": "2",
+      "supportBeep": "false",
+      "supportVideoLoss": "true",
+      "alarmInNum": "2",
+      "alarmOutNum": "2",
+      "RS485Num": "1",
+      "wifiModuleMACAddress": "50:31:23:24:b5:c2",
+      "isSupportBattery": "true"
+     }
+    }
+   },
+   "System/capabilities": {
+    "response": {
+     "DeviceCap": {
+      "@version": "2.0",
+      "@xmlns": "http://www.isapi.org/ver20/XMLSchema",
+      "isSupportReboot": "true",
+      "isSupportFactoryReset": "true",
+      "isSupportUpdatefirmware": "true",
+      "isSupportDeviceInfo": "true",
+      "SysCap": {
+       "isSupportDst": "true",
+       "isSupportTimeCap": "true",
+       "NetworkCap": {
+        "isSupportWireless": "true",
+        "isSupportPPPoE": "false",
+        "isSupportBond": "false",
+        "isSupport802_1x": "false",
+        "isSupportNtp": "true",
+        "isSupportFtp": "false",
+        "isSupportHttps": "true",
+        "isSupportSSH": "true",
+        "isSupportPrivacyPolicyURL": "true",
+        "Hyperlinks": {
+         "declarationURL": "https://www.hik-connect.com/views/terms/termsofservice.html",
+         "privacyPolicyURL": "https://www.hik-connect.com/views/terms/privacypolicy.html"
+        },
+        "isSupportEZVIZ": "true",
+        "isSupportEhome": "false",
+        "isSupportWirelessDial": "true",
+        "isSupportWirelessServer": "true",
+        "isSupportWebSocket": "true",
+        "isSupportWebSocketS": "true",
+        "isSupportEventDataOverWebSocket": "true",
+        "isSupportSip": "false",
+        "isSupportEZVIZQRCode": "true",
+        "isSupportEZVIZUnbind": "true"
+       },
+       "SerialCap": {
+        "rs485PortNums": "1",
+        "supportRS232Config": "false",
+        "rs422PortNums": "0",
+        "rs232PortNums": "0"
+       },
+       "isSupportSecurityQuestionConfig": "true",
+       "isSupportSubscribeEvent": "true",
+       "isSupportPostUpdateFirmware": "true"
+      },
+      "isSupportSendDeviceTamperClearAlarm": "true",
+      "isSupportSnapshot": "false",
+      "SecurityCap": {
+       "supportUserNums": "1",
+       "userBondIpNums": "0",
+       "userBondMacNums": "0",
+       "isSupCertificate": "true",
+       "issupIllegalLoginLock": "true",
+       "isSupportOnlineUser": "true",
+       "isSupportAnonymous": "false",
+       "isSupportStreamEncryption": "false",
+       "securityVersion": {
+        "@opt": "1,2",
+        "#text": "1"
+       },
+       "keyIterateNum": "100",
+       "isSupportUserCheck": "true",
+       "isSupportSecurityQuestionConfig": "true",
+       "SecurityLimits": {
+        "LoginPasswordLenLimit": {
+         "@min": "8",
+         "@max": "16",
+         "#text": "8"
+        }
+       },
+       "RSAKeyLength": {
+        "@opt": "512,1024,2048",
+        "@def": "2048"
+       },
+       "isSupportConfigFileImport": "true",
+       "isSupportConfigFileExport": "true",
+       "cfgFileSecretKeyLenLimit": {
+        "@min": "0",
+        "@max": "32",
+        "#text": "32"
+       },
+       "isIrreversible": "true",
+       "salt": "07706876EC0C930A6CF1A439906335EC61FC4EB63097E68E11F660E822F95F37",
+       "isSupportDeviceCertificatesManagement": "true",
+       "DoubleVerificationCap": {
+        "isSupportFactoryReset": "true"
+       },
+       "isSupportResetLANPassword": "true",
+       "isSupportResetPasswordFile": "true"
+      },
+      "EventCap": {
+       "isSupportHDFull": "false",
+       "isSupportHDError": "false",
+       "isSupportNicBroken": "false",
+       "isSupportIpConflict": "true",
+       "isSupportIllAccess": "false",
+       "isSupportViException": "false",
+       "isSupportViMismatch": "false",
+       "isSupportRecordException": "false",
+       "isSupportVideoLoss": "false",
+       "isSupportTamperDetection": "false",
+       "isSupportHumanRecognition": "false",
+       "isSupportFaceContrast": "false"
+      },
+      "isSupportFaceCaptureStatistics": "false",
+      "isSupportImageCap": "false",
+      "isSupportAlgorithmsInfo": "false",
+      "isSupportGetDeviceTamperClearAlarm": "true",
+      "isSupportOpenAndCloseDoorLearningEvent": "true",
+      "isSupportAccessControlCap": "true",
+      "isSupportClientProxyWEB": "true",
+      "DeployCap": {
+       "deployID": {
+        "@opt": "0,1",
+        "#text": "0"
+       }
+      },
+      "isSupportEZVIZParameterTest": "true",
+      "isSupportSearchInputProxy": "true",
+      "isSupportPassNumInfoEvent": [
+       "true",
+       "true"
+      ],
+      "isSupportSIMCardStatus": "false",
+      "isSupportPersonnelChannelLogDebug": "true"
+     }
+    }
+   },
+   "Event/notification/httpHosts": {
+    "response": {
+     "HttpHostNotificationList": {
+      "@version": "2.0",
+      "@xmlns": "http://www.isapi.org/ver20/XMLSchema",
+      "HttpHostNotification": [
+       {
+        "id": "1",
+        "url": null,
+        "protocolType": "HTTP",
+        "parameterFormatType": "XML",
+        "addressingFormatType": "ipaddress",
+        "ipAddress": "0.0.0.0",
+        "portNo": "0",
+        "httpAuthenticationMethod": "none",
+        "SubscribeEvent": {
+         "heartbeat": "30",
+         "eventMode": "list",
+         "EventList": {
+          "Event": {
+           "type": "AccessControllerEvent",
+           "minorAlarm": null,
+           "minorException": null,
+           "minorOperation": null,
+           "minorEvent": null
+          }
+         },
+         "pictureURLType": "binary"
+        },
+        "enabled": "false"
+       },
+       {
+        "id": "2",
+        "url": null,
+        "protocolType": "EHome",
+        "parameterFormatType": "XML",
+        "addressingFormatType": "ipaddress",
+        "ipAddress": "0.0.0.0",
+        "portNo": "0",
+        "httpAuthenticationMethod": "none",
+        "SubscribeEvent": {
+         "heartbeat": "30",
+         "eventMode": "list",
+         "pictureURLType": "binary"
+        },
+        "enabled": "false"
+       }
+      ]
+     }
+    }
+   },
+   "SecurityCP/capabilities": {
+    "response": {
+     "SecurityCPCap": {
+      "localZoneNum": 1,
+      "loaclRelayNum": 1,
+      "userNum": 32
+     }
+    }
+   },
+   "AccessControl/capabilities": {
+    "response": {
+     "AccessControl": {
+      "@version": "2.0",
+      "isSupportRemoteControlDoor": "true",
+      "isSupportGateDialAndInfo": "true",
+      "isSupportGateStatus": "true",
+      "isSupportAcsWorkStatus": "true"
+     }
+    }
+   },
+   "AccessControl/RemoteControl/door/capabilities": {
+    "response": {
+     "RemoteControlDoor": {
+      "@version": "2.0",
+      "cmd": {
+       "@opt": "trigger,pedestrian,keepOpen,cancelKeepOpen,lock,unlock"
+      },
+      "doorNo": {
+       "@min": "1",
+       "@max": "1",
+       "#text": "1"
+      }
+     }
+    }
+   },
+   "AccessControl/AcsWorkStatus?format=json": {
+    "response": {
+     "AcsWorkStatus": {
+      "cardReaderOnlineStatus": [],
+      "alarmOutStatus": [],
+      "alarmInStatus": [],
+      "caseStatus": [],
+      "batteryLowVoltage": false,
+      "powerSupplyStatus": "ACPowerSupply",
+      "signalStatus": "noSignal",
+      "ezvizStatus": "connect",
+      "wifiStatus": "connect",
+      "doorRealStatusList": [
+       {
+        "doorID": 1,
+        "doorRealStatus": [
+         "close"
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "AccessControl/GateRelatedPartsStatus": {
+    "response": {
+     "GateRelatedPartsStatus": {
+      "MasterChannelController": {
+       "motorSensor": "Normal",
+       "dropArm": "Normal",
+       "caseTemp": "39",
+       "onlineStatus": "true",
+       "controllerStatus": "normal",
+       "motorEncoderOnlineStatus": "online",
+       "emergencyStopStatus": "notTrigger"
+      },
+      "MainPermissionController": {
+       "onlineStatus": "true"
+      }
+     }
+    }
+   }
+  }
+ }
+}

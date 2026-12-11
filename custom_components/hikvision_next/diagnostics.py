@@ -7,10 +7,9 @@ import json
 import random
 from typing import Any
 
-from httpx import HTTPStatusError
-
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceEntry
+from httpx import HTTPStatusError
 
 from . import HikvisionConfigEntry
 from .isapi import ISAPIForbiddenError, ISAPIUnauthorizedError
@@ -102,6 +101,17 @@ async def _async_get_diagnostics(
             "SecurityCP/status/zones",
         ]
 
+    if device.device_info.is_gate:
+        endpoints += [
+            "AccessControl/capabilities",
+            "AccessControl/RemoteControl/door/capabilities",
+            "AccessControl/AcsWorkStatus?format=json",
+            "AccessControl/GateStatus",
+            "AccessControl/GateRelatedPartsStatus",
+            "AccessControl/GateDialAndInfo",
+            "AccessControl/Door/param/1",
+        ]
+
     for endpoint in endpoints:
         responses[endpoint] = await get_isapi_data(device, endpoint)
 
@@ -126,13 +136,15 @@ async def get_isapi_data(isapi, endpoint: str) -> dict:
     try:
         if endpoint.startswith("SecurityCP/"):
             # SecurityCP only returns JSON, unlike the rest of ISAPI
-            response = await isapi._security_cp_request(GET, endpoint)  # noqa: SLF001
+            response = await isapi._security_cp_request(GET, endpoint)
+        elif "format=json" in endpoint:
+            response = json.loads(await isapi.request(GET, endpoint, present="json"))
         else:
             response = await isapi.request(GET, endpoint)
         entry["response"] = anonymise_data(response)
     except (HTTPStatusError, ISAPIUnauthorizedError, ISAPIForbiddenError) as ex:
         entry["status_code"] = ex.response.status_code
-    except Exception as ex:  # noqa: BLE001
+    except Exception as ex:
         entry["error"] = ex
     return entry
 

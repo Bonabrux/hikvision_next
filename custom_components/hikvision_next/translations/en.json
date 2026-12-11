@@ -56,6 +56,12 @@
       "io": {
         "name": "Alarm Input {io_port_id}"
       },
+      "pir": {
+        "name": "PIR"
+      },
+      "thermometry": {
+        "name": "Thermometry"
+      },
       "panel_ac_power": {
         "name": "AC Power"
       },
@@ -88,6 +94,15 @@
       },
       "zone_is_via_repeater": {
         "name": "Via Repeater"
+      },
+      "gate_ac_power": {
+        "name": "AC power"
+      },
+      "gate_battery_low": {
+        "name": "Battery low"
+      },
+      "gate_emergency_stop": {
+        "name": "Emergency stop"
       }
     },
     "switch": {
@@ -132,6 +147,18 @@
       },
       "io": {
         "name": "Alarm Input {io_port_id}"
+      },
+      "pir": {
+        "name": "PIR Detection"
+      },
+      "thermometry": {
+        "name": "Thermometry Detection"
+      },
+      "gate_keep_open": {
+        "name": "Keep open"
+      },
+      "gate_lock": {
+        "name": "Lock"
       }
     },
     "camera": {
@@ -193,11 +220,32 @@
       },
       "peripheral_temperature": {
         "name": "Temperature"
+      },
+      "gate_status": {
+        "name": "Gate status",
+        "state": {
+          "close": "Closed",
+          "halfOpen": "Half open",
+          "open": "Open",
+          "keepOpen": "Kept open",
+          "lock": "Locked"
+        }
+      },
+      "gate_temperature": {
+        "name": "Controller temperature"
       }
     },
     "image": {
       "snapshot": {
         "name": "{camera} Snapshot"
+      }
+    },
+    "button": {
+      "gate_trigger": {
+        "name": "Trigger (step-by-step)"
+      },
+      "gate_pedestrian": {
+        "name": "Pedestrian opening"
       }
     }
   }

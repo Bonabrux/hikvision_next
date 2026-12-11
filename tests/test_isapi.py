@@ -1,10 +1,12 @@
 """Tests for specific ISAPI responses."""
 
-import respx
-import httpx
 from contextlib import suppress
+
+import httpx
+import respx
+
 from custom_components.hikvision_next.isapi import ISAPIClient, Partition, StorageInfo, Zone
-from tests.conftest import mock_endpoint, load_fixture
+from tests.conftest import load_fixture, mock_endpoint
 
 
 @respx.mock
@@ -201,7 +203,7 @@ def test_decode_arming_part_falls_back_on_invalid_utf8():
     must not raise -- the field should decode via a fallback encoding rather than the whole
     event being silently dropped.
     """
-    valid_utf8 = '{"zoneName": "Zona 3"}'.encode("utf-8")
+    valid_utf8 = b'{"zoneName": "Zona 3"}'
     assert ISAPIClient._decode_arming_part(valid_utf8) == '{"zoneName": "Zona 3"}'
 
     # "Área" encoded as Latin-1 is not valid UTF-8 (0xC1 is not a valid UTF-8 lead byte here)

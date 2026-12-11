@@ -14,7 +14,15 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import slugify
 
 from . import HikvisionConfigEntry
-from .const import EVENTS_COORDINATOR, HOLIDAY_MODE, SECONDARY_COORDINATOR, SECURITY_COORDINATOR
+from .const import (
+    EVENTS,
+    EVENTS_COORDINATOR,
+    GATE_COORDINATOR,
+    HOLIDAY_MODE,
+    SECONDARY_COORDINATOR,
+    SECURITY_COORDINATOR,
+)
+from .gate import GateEntity
 from .isapi import EventInfo, ISAPISetEventStateMutexError, Zone
 from .isapi.const import EVENT_IO
 
@@ -59,7 +67,40 @@ async def async_setup_entry(
             entities.append(ZoneChimeSwitch(device, zone))
             entities.append(ZoneSilentSwitch(device, zone))
 
+    gate_coordinator = device.coordinators.get(GATE_COORDINATOR)
+    if gate_coordinator:
+        for key, on_cmd, off_cmd in GATE_SWITCHES:
+            if on_cmd in device.capabilities.gate_commands:
+                entities.append(GateSwitch(gate_coordinator, key, on_cmd, off_cmd))
+
     async_add_entities(entities)
+
+
+# (key, command to turn on, command to turn off); the gate reports the on command as its status
+GATE_SWITCHES = [("keep_open", "keepOpen", "cancelKeepOpen"), ("lock", "lock", "unlock")]
+
+
+class GateSwitch(GateEntity, SwitchEntity):
+    """Gate opener mode toggled by a pair of remote control commands (keep open, lock)."""
+
+    def __init__(self, coordinator, key: str, on_cmd: str, off_cmd: str) -> None:
+        """Initialize."""
+        super().__init__(coordinator, key)
+        self.on_cmd = on_cmd
+        self.off_cmd = off_cmd
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return True if the gate is in this mode."""
+        return None if self.gate_status is None else self.gate_status == self.on_cmd
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Turn on."""
+        await self.send(self.on_cmd)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Turn off."""
+        await self.send(self.off_cmd)
 
 
 class EventSwitch(CoordinatorEntity, SwitchEntity):
@@ -74,12 +115,18 @@ class EventSwitch(CoordinatorEntity, SwitchEntity):
         self.entity_id = ENTITY_ID_FORMAT.format(event.unique_id)
         self._attr_unique_id = self.entity_id
         self._attr_device_info = coordinator.device.hass_device_info(device_id)
-        self._attr_translation_key = event.id
-        if event.id == EVENT_IO:
-            self._attr_translation_placeholders = {"io_port_id": event.io_port_id}
         self._attr_entity_registry_enabled_default = not event.disabled
         self.device_id = device_id
         self.event = event
+
+        # For multi-channel devices, add channel suffix to name for clarity
+        if coordinator.device.capabilities.is_multi_channel and event.channel_id > 0:
+            base_label = EVENTS[event.id]["label"]
+            self._attr_name = f"{base_label} Detection (Ch. {event.channel_id})"
+        else:
+            self._attr_translation_key = event.id
+            if event.id == EVENT_IO:
+                self._attr_translation_placeholders = {"io_port_id": event.io_port_id}
 
     @property
     def is_on(self) -> bool | None:

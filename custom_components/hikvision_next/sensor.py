@@ -12,7 +12,14 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import slugify
 
 from . import HikvisionConfigEntry
-from .const import CONF_ALARM_SERVER_HOST, SECONDARY_COORDINATOR, SECURITY_COORDINATOR, SECURITY_HOST_STATUS
+from .const import (
+    CONF_ALARM_SERVER_HOST,
+    GATE_COORDINATOR,
+    SECONDARY_COORDINATOR,
+    SECURITY_COORDINATOR,
+    SECURITY_HOST_STATUS,
+)
+from .gate import GateEntity
 from .isapi import Peripheral, StorageInfo, Zone
 
 NOTIFICATION_HOST_KEYS = [
@@ -75,8 +82,40 @@ async def async_setup_entry(
             if peripheral.temperature is not None:
                 entities.append(PeripheralTemperatureSensor(security_coordinator, peripheral))
 
+    gate_coordinator = device.coordinators.get(GATE_COORDINATOR)
+    if gate_coordinator:
+        entities.append(GateStatusSensor(gate_coordinator, "status"))
+        if gate_coordinator.data.get("temperature") is not None:
+            entities.append(GateTemperatureSensor(gate_coordinator, "temperature"))
+
     if entities:
         async_add_entities(entities, True)
+
+
+class GateStatusSensor(GateEntity, SensorEntity):
+    """Gate position as reported by the opener."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["close", "halfOpen", "open", "keepOpen", "lock"]
+    _attr_icon = "mdi:gate"
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the gate position."""
+        return self.value
+
+
+class GateTemperatureSensor(GateEntity, SensorEntity):
+    """Motor controller case temperature."""
+
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the temperature."""
+        return self.value
 
 
 class AlarmServerSensor(CoordinatorEntity, SensorEntity):

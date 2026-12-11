@@ -22,11 +22,18 @@ from .const import (
     DOMAIN,
     EVENTS,
     EVENTS_COORDINATOR,
+    GATE_COORDINATOR,
     RTSP_PORT_FORCED,
     SECONDARY_COORDINATOR,
     SECURITY_COORDINATOR,
 )
-from .coordinator import EventsCoordinator, SecondaryCoordinator, SecurityArmingListener, SecurityCoordinator
+from .coordinator import (
+    EventsCoordinator,
+    GateCoordinator,
+    SecondaryCoordinator,
+    SecurityArmingListener,
+    SecurityCoordinator,
+)
 from .isapi import (
     EventInfo,
     IPCamera,
@@ -96,6 +103,10 @@ class HikvisionDevice(ISAPIClient):
             )
             self.arming_listener = SecurityArmingListener(self.hass, self)
             self.arming_listener.async_start()
+        elif self.device_info.is_gate:
+            self.coordinators[GATE_COORDINATOR] = GateCoordinator(
+                self.hass, self, interval_override=self.polling_interval
+            )
         else:
             # init events supported by integration
             self.events_info = self.get_device_event_capabilities()
@@ -205,6 +216,7 @@ class HikvisionDevice(ISAPIClient):
         camera_id: int | None = None,
     ) -> list[EventInfo]:
         """Get events info handled by integration (camera id:  NVR = None, camera > 0)."""
+        events: list[EventInfo] = []
 
         if camera_id is None:  # NVR
             integration_supported_events = [
@@ -225,22 +237,32 @@ class HikvisionDevice(ISAPIClient):
             io_port_id_param = f"_{event.io_port_id}" if event.io_port_id != 0 else ""
             unique_id = f"{slugify(self.device_info.serial_no.lower())}{device_id_param}{io_port_id_param}_{event.id}"
 
-            existing = events_by_unique_id.get(unique_id)
-            if existing:
-                # Different raw ISAPI event types (e.g. VMD + thermometry) can translate to the
-                # same synthetic id via EVENTS_ALTERNATE_ID for the same channel. Merge their
-                # notifications instead of keeping two EventInfo with the same entity_id, which
-                # would otherwise fight over the entity registry's disabled_by flag on every
-                # setup and trigger an endless reload loop.
-                existing.notifications = list(set(existing.notifications) | set(event.notifications))
-                existing.disabled = "center" not in existing.notifications
-                continue
+            if EVENTS.get(event.id):
+                notifications = list(event.notifications)
+                disabled = "center" not in notifications  # Disable if not set Notify Surveillance Center
+                event_info = EventInfo(
+                    id=event.id,
+                    channel_id=event.channel_id,
+                    io_port_id=event.io_port_id,
+                    unique_id=unique_id,
+                    url=event.url,
+                    is_proxy=event.is_proxy,
+                    disabled=disabled,
+                    notifications=notifications,
+                )
 
-            event.unique_id = unique_id
-            event.disabled = "center" not in event.notifications  # Disable if not set Notify Surveillance Center
-            events_by_unique_id[unique_id] = event
+                if existing := events_by_unique_id.get(unique_id):
+                    merged_notifications = list(dict.fromkeys([*existing.notifications, *event_info.notifications]))
+                    existing.notifications = merged_notifications
+                    existing.disabled = "center" not in merged_notifications
+                    if not existing.url and event_info.url:
+                        existing.url = event_info.url
+                    existing.is_proxy = existing.is_proxy or event_info.is_proxy
+                    continue
 
-        return list(events_by_unique_id.values())
+                events_by_unique_id[unique_id] = event_info
+                events.append(event_info)
+        return events
 
     def handle_exception(self, ex: Exception, details: str = ""):
         """Handle common exceptions."""
@@ -259,6 +281,8 @@ class HikvisionDevice(ISAPIClient):
             self.entry.async_start_reauth(self.hass)
             error = "Unauthorized access"
         elif isinstance(ex, ISAPIForbiddenError):
+            if getattr(ex, "suppressed", False):
+                return
             error = "Forbidden access"
         elif isinstance(ex, (httpx.TimeoutException, httpx.ConnectTimeout)):
             error = "Timeout"

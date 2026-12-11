@@ -17,10 +17,10 @@ for the same input.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime
 import hashlib
 import logging
+import time
+from dataclasses import dataclass
 from urllib.parse import quote
 
 import httpx
@@ -167,7 +167,7 @@ class SessionLoginAuth(httpx.Auth):
 
         encoded_password = _encode_password(self.username, self.password, cap)
         login_body = _build_session_login_xml(cap, self.username, encoded_password)
-        timestamp = int(datetime.now().timestamp())
+        timestamp = int(time.time())
         login_request = httpx.Request(
             "POST",
             base_url.join(f"/{SESSION_LOGIN_PATH}?timeStamp={timestamp}"),

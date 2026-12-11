@@ -24,6 +24,10 @@ The Home Assistant integration for Hikvision NVRs, IP cameras and security contr
   - Peripherals (keypads, sirens, remotes/keyfobs, repeaters, extension modules) are also modeled as their own HA devices, each with diagnostics for whatever it actually reports (online, tamper, battery/battery low, signal, temperature, mains power) -- e.g. repeaters are only present on fully-wireless AX PRO panels, not the wired-first AX Hybrid PRO, and are simply skipped on panels that don't support them
   - Panel-level diagnostics: AC power, tamper, backup battery level/voltage, active fault count, IP address
   - See [Security control panels](#security-control-panels) below for important notes on real-time updates
+- **Gate openers (e.g. DS-K3GL606WX sliding gate opener)**: automatically detected on setup
+  - The gate as a `cover` entity (open/close, driven by the opener's step-by-step trigger, only from the opposite end position)
+  - Buttons for the raw step-by-step trigger and pedestrian opening; switches for keep open and lock
+  - Gate position sensor, plus controller temperature, AC power, battery low and emergency stop diagnostics
 
 ### Supported events
 
@@ -178,3 +182,7 @@ Download logs from `Settings / System / Logs`
 ### Security Control Panel
 
 - DS-PHA48-EP (AX Hybrid PRO)
+
+### Gate Opener
+
+- DS-K3GL606WX-WB (sliding gate opener)
