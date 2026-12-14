@@ -4,6 +4,8 @@
 
 The Home Assistant integration for Hikvision NVRs, IP cameras and security control panels (SecurityCP). Receives and switches detection of alarm events. Provides video streams.
 
+Maintained and extended by [Bonabrux](https://github.com/Bonabrux), based on the original [hikvision_next](https://github.com/maciej-or/hikvision_next) by [maciej-or](https://github.com/maciej-or).
+
 ## Features
 
 - Camera entities for main and sub streams
@@ -81,11 +83,11 @@ The scope supported features depends on device model, setup and firmware version
 
 ## Installation
 
-[<img src="https://my.home-assistant.io/badges/hacs_repository.svg">](https://my.home-assistant.io/redirect/hacs_repository/?owner=maciej-or&repository=hikvision_next&category=integration)
+[<img src="https://my.home-assistant.io/badges/hacs_repository.svg">](https://my.home-assistant.io/redirect/hacs_repository/?owner=Bonabrux&repository=hikvision_next&category=integration)
 
 ### With HACS
 
-1. This integration you will find in the default HACS store. Search for `Hikvision NVR / IP Camera / Alarm Panel / Gate` on `HACS / Integrations` page and press `Download` button
+1. Use the button above, or add `https://github.com/Bonabrux/hikvision_next` as a custom repository (type: integration) in HACS / Marketplace, and install `Hikvision NVR / IP Camera / Alarm Panel / Gate`
 2. on `Settings / Devices & Services` page press `+ Add Integration`
 3. Search for `Hikvision NVR / IP Camera / Alarm Panel / Gate` and add your Hikvision device using config dialog, repeat the last 2 steps for more devices
 
