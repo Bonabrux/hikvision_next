@@ -85,16 +85,16 @@ The scope supported features depends on device model, setup and firmware version
 
 ### With HACS
 
-1. This integration you will find in the default HACS store. Search for `Hikvision NVR / IP Camera / Alarm Panel` on `HACS / Integrations` page and press `Download` button
+1. This integration you will find in the default HACS store. Search for `Hikvision NVR / IP Camera / Alarm Panel / Gate` on `HACS / Integrations` page and press `Download` button
 2. on `Settings / Devices & Services` page press `+ Add Integration`
-3. Search for `Hikvision NVR / IP Camera / Alarm Panel` and add your Hikvision device using config dialog, repeat the last 2 steps for more devices
+3. Search for `Hikvision NVR / IP Camera / Alarm Panel / Gate` and add your Hikvision device using config dialog, repeat the last 2 steps for more devices
 
 ### Manual
 
 1. copy `custom_components/hikvision_next` folder into `conifg/custom_components`
 2. restart Home Assistant
 3. on `Settings / Devices & Services` page press `+ Add Integration`
-4. search for `Hikvision NVR / IP Camera / Alarm Panel` and add your Hikvision device using config dialog, repeat the last 2 steps for more devices
+4. search for `Hikvision NVR / IP Camera / Alarm Panel / Gate` and add your Hikvision device using config dialog, repeat the last 2 steps for more devices
 
 ## Hikvision device setup checklist
 

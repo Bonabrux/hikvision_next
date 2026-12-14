@@ -1,5 +1,5 @@
 {
-  "name": "Hikvision NVR / IP Camera",
+  "name": "Hikvision NVR / IP Camera / Alarm Panel / Gate",
   "render_readme": true,
   "homeassistant": "2022.8"
 }
