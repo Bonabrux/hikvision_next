@@ -6,12 +6,13 @@ import asyncio
 from contextlib import suppress
 from datetime import timedelta
 import logging
+import time
 
 from homeassistant.components.alarm_control_panel import ENTITY_ID_FORMAT as ALARM_ENTITY_ID_FORMAT
 from homeassistant.components.binary_sensor import ENTITY_ID_FORMAT as BINARY_SENSOR_ENTITY_ID_FORMAT
 from homeassistant.components.switch import ENTITY_ID_FORMAT
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import slugify
 
 from .const import (
@@ -29,6 +30,11 @@ SCAN_INTERVAL_HOLIDAYS = timedelta(minutes=60)
 SCAN_INTERVAL_SECURITY = timedelta(seconds=30)
 # A sliding gate takes ~15-30s to travel, so poll often enough to see it move.
 SCAN_INTERVAL_GATE = timedelta(seconds=5)
+# Seconds between reads of the gate's event log counters, which need one request each.
+GATE_DETAILS_INTERVAL = 60
+# Isolated polls fail regularly over the opener's Wi-Fi: keep the last state through this many
+# consecutive failures before reporting the gate as unavailable.
+GATE_TOLERATED_FAILURES = 3
 
 ARMING_RECONNECT_DELAY = 5
 ARMING_MAX_RECONNECT_DELAY = 60
@@ -252,14 +258,34 @@ class GateCoordinator(DataUpdateCoordinator):
             name=DOMAIN,
             update_interval=_resolve_update_interval(interval_override, SCAN_INTERVAL_GATE),
         )
+        self._failures = 0
+        self._details: dict = {}
+        self._details_due = 0.0
 
     async def _async_update_data(self):
         """Update data via ISAPI."""
         try:
-            return await self.device.get_gate_status()
+            status = await self.device.get_gate_status()
         except Exception as ex:  # pylint: disable=broad-except
             self.device.handle_exception(ex, "Cannot fetch gate status")
-            return {}
+            self._failures += 1
+            if self.data and self._failures <= GATE_TOLERATED_FAILURES:
+                return self.data
+            raise UpdateFailed(f"Cannot fetch gate status: {ex!r}") from ex
+        self._failures = 0
+        self.device.auth_token_expired = False
+
+        if time.monotonic() >= self._details_due:
+            self._details_due = time.monotonic() + GATE_DETAILS_INTERVAL
+            try:
+                self._details = await self.device.get_gate_details()
+            except Exception as ex:  # pylint: disable=broad-except
+                self.device.handle_exception(ex, "Cannot fetch gate event log")
+                if self.data is None:
+                    # Entities are created from the first refresh, so it has to be complete
+                    raise UpdateFailed(f"Cannot fetch gate event log: {ex!r}") from ex
+
+        return status | self._details
 
 
 def _zone_is_triggered(zone) -> bool:

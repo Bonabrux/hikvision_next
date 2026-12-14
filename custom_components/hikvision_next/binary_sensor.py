@@ -82,6 +82,14 @@ GATE_BINARY_SENSORS = {
     "ac_power": BinarySensorDeviceClass.POWER,
     "battery_low": BinarySensorDeviceClass.BATTERY,
     "emergency_stop": BinarySensorDeviceClass.SAFETY,
+    "tamper": BinarySensorDeviceClass.TAMPER,
+    "motor_sensor_fault": BinarySensorDeviceClass.PROBLEM,
+    "motor_encoder": BinarySensorDeviceClass.CONNECTIVITY,
+    "obstruction": BinarySensorDeviceClass.PROBLEM,
+    "controller_fault": BinarySensorDeviceClass.PROBLEM,
+    "remote_receiver_fault": BinarySensorDeviceClass.PROBLEM,
+    "fire_input": BinarySensorDeviceClass.SAFETY,
+    "photocell": None,
 }
 
 
@@ -90,7 +98,7 @@ class GateBinarySensor(GateEntity, BinarySensorEntity):
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
-    def __init__(self, coordinator, key: str, device_class: BinarySensorDeviceClass) -> None:
+    def __init__(self, coordinator, key: str, device_class: BinarySensorDeviceClass | None) -> None:
         """Initialize."""
         super().__init__(coordinator, key)
         self._attr_device_class = device_class

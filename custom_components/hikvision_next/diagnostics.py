@@ -107,6 +107,7 @@ async def _async_get_diagnostics(
             "AccessControl/RemoteControl/door/capabilities",
             "AccessControl/AcsWorkStatus?format=json",
             "AccessControl/GateStatus",
+            "AccessControl/PersonnelChannelStatusOverview?format=json",
             "AccessControl/GateRelatedPartsStatus",
             "AccessControl/GateDialAndInfo",
             "AccessControl/Door/param/1",

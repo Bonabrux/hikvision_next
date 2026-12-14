@@ -103,6 +103,34 @@
       },
       "gate_emergency_stop": {
         "name": "Emergency stop"
+      },
+      "gate_tamper": {
+        "name": "Tamper"
+      },
+      "gate_motor_sensor_fault": {
+        "name": "Motor sensor"
+      },
+      "gate_motor_encoder": {
+        "name": "Motor encoder"
+      },
+      "gate_obstruction": {
+        "name": "Obstruction"
+      },
+      "gate_controller_fault": {
+        "name": "Controller board"
+      },
+      "gate_remote_receiver_fault": {
+        "name": "Keyfob receiver"
+      },
+      "gate_fire_input": {
+        "name": "Fire input"
+      },
+      "gate_photocell": {
+        "name": "Photocell",
+        "state": {
+          "on": "Blocked",
+          "off": "Clear"
+        }
       }
     },
     "switch": {
@@ -233,6 +261,18 @@
       },
       "gate_temperature": {
         "name": "Controller temperature"
+      },
+      "gate_fault_count": {
+        "name": "Components in fault"
+      },
+      "gate_open_count": {
+        "name": "Openings"
+      },
+      "gate_tamper_count": {
+        "name": "Tamper alarms"
+      },
+      "gate_power_outage_count": {
+        "name": "Power outages"
       }
     },
     "image": {

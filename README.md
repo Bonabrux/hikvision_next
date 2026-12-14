@@ -28,6 +28,8 @@ The Home Assistant integration for Hikvision NVRs, IP cameras and security contr
   - The gate as a `cover` entity (open/close, driven by the opener's step-by-step trigger, only from the opposite end position)
   - Buttons for the raw step-by-step trigger and pedestrian opening; switches for keep open and lock
   - Gate position sensor, plus controller temperature, AC power, battery low and emergency stop diagnostics
+  - Tamper, photocell, fire input, obstruction, motor sensor/encoder, controller board and keyfob receiver status, and number of components in fault
+  - Openings, tamper alarms and power outages counted from the gate's own event log, with the time of the last one. The gate turns its Wi-Fi off while on battery, so an outage only shows up once power is back
 
 ### Supported events
 

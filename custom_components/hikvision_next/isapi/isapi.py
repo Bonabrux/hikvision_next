@@ -25,6 +25,7 @@ from .const import (
     EVENT_THERMAL,
     EVENTS,
     EVENTS_ALTERNATE_ID,
+    GATE_LOG_COUNTERS,
     GET,
     MUTEX_ALTERNATE_ID,
     PARTITION_ARM_AWAY,
@@ -1103,24 +1104,78 @@ class ISAPIClient:
         )
         await self.request(PUT, "Event/notification/httpHosts", present="xml", data=xml, use_forbidden_cache=False)
 
+    async def _gate_optional(self, url: str, data: dict | None = None) -> dict:
+        """Read a gate endpoint that some models may lack, returning {} if the device refuses it."""
+        is_json = "format=json" in url
+        try:
+            response = await self.request(
+                POST if data else GET,
+                url,
+                present="json" if is_json else "dict",
+                data=json.dumps(data) if data else None,
+            )
+        except (HTTPStatusError, ISAPIForbiddenError):
+            return {}
+        return json.loads(response) if is_json and response else response or {}
+
     async def get_gate_status(self) -> dict:
-        """Get gate opener position, power supply and motor controller status."""
+        """Get gate opener position, power, safety inputs and motor controller status."""
+
+        def matches(node: dict, key: str, expected: str) -> bool | None:
+            """Compare an enum field, None if the device doesn't report it."""
+            value = node.get(key)
+            return value.lower() == expected.lower() if value else None
+
+        def differs(node: dict, key: str, expected: str) -> bool | None:
+            result = matches(node, key, expected)
+            return None if result is None else not result
+
         work = json.loads(
             await self.request(GET, "AccessControl/AcsWorkStatus?format=json", present="json") or "{}"
         ).get("AcsWorkStatus", {})
         door = (work.get("doorRealStatusList") or [{}])[0].get("doorRealStatus") or [None]
         parts = deep_get(
-            await self.request(GET, "AccessControl/GateRelatedPartsStatus"),
+            await self._gate_optional("AccessControl/GateRelatedPartsStatus"),
             "GateRelatedPartsStatus.MasterChannelController",
-            {},
         ) or {}
+        overview = await self._gate_optional("AccessControl/PersonnelChannelStatusOverview?format=json")
         return {
             "status": door[0],  # close, halfOpen, open, keepOpen, lock
-            "ac_power": work.get("powerSupplyStatus") == "ACPowerSupply" if "powerSupplyStatus" in work else None,
+            "ac_power": matches(work, "powerSupplyStatus", "ACPowerSupply"),
             "battery_low": work.get("batteryLowVoltage"),
             "temperature": float(parts["caseTemp"]) if parts.get("caseTemp") else None,
-            "emergency_stop": parts["emergencyStopStatus"] != "notTrigger" if "emergencyStopStatus" in parts else None,
+            "emergency_stop": differs(parts, "emergencyStopStatus", "notTrigger"),
+            # comma-separated ids of the tampered covers, empty when none is
+            "tamper": bool(parts["AntiDismantleStatus"]) if "AntiDismantleStatus" in parts else None,
+            "motor_sensor_fault": differs(parts, "motorSensor", "Normal"),
+            "motor_encoder": matches(parts, "motorEncoderOnlineStatus", "online"),
+            "obstruction": differs(parts, "dropArm", "Normal"),
+            "controller_fault": differs(parts, "controllerStatus", "normal"),
+            "photocell": matches(overview, "IRTriggerStatus", "triggered"),
+            "fire_input": matches(overview, "fireTriggerStatus", "triggered"),
+            "fault_count": overview.get("componentAbnormalStatusNum"),
         }
+
+    async def get_gate_details(self) -> dict:
+        """Get slow-changing gate data: keyfob receiver status and event log counters."""
+        receiver = deep_get(await self._gate_optional("AccessControl/GateStatus"), "GateStatus.remoteControlRecvModule")
+        details = {"remote_receiver_fault": receiver.lower() != "normal" if receiver else None}
+        for key, (major, minor) in GATE_LOG_COUNTERS.items():
+            # Newest first, one result: gives the total and the last occurrence in a single request
+            condition = {
+                "searchID": f"ha_{key}",
+                "searchResultPosition": 0,
+                "maxResults": 1,
+                "major": major,
+                "minor": minor,
+                "timeReverseOrder": True,
+            }
+            found = (
+                await self._gate_optional("AccessControl/AcsEvent?format=json", {"AcsEventCond": condition})
+            ).get("AcsEvent", {})
+            details[key] = found.get("totalMatches")
+            details[f"{key}_last"] = (found.get("InfoList") or [{}])[0].get("time")
+        return details
 
     async def gate_command(self, cmd: str, door_id: int = 1) -> None:
         """Send a remote control command (trigger, pedestrian, keepOpen, ...) to a gate opener."""

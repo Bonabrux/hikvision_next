@@ -166,3 +166,11 @@ ZONE_DETECTOR_CATEGORY = {
     "wirelessHeatDetector": ZONE_CATEGORY_HEAT,
     "temperatureDetector": ZONE_CATEGORY_HEAT,
 }
+
+# Gate opener event log codes (major, minor) exposed as counters. The codes aren't in the ISAPI
+# gate document; on a DS-K3GL606WX they matched openings and real mains outages.
+GATE_LOG_COUNTERS = {
+    "open_count": (5, 21),
+    "tamper_count": (1, 1028),
+    "power_outage_count": (2, 1029),
+}

@@ -283,12 +283,34 @@
        "onlineStatus": "true",
        "controllerStatus": "normal",
        "motorEncoderOnlineStatus": "online",
-       "emergencyStopStatus": "notTrigger"
+       "emergencyStopStatus": "notTrigger",
+       "AntiDismantleStatus": null
       },
       "MainPermissionController": {
        "onlineStatus": "true"
       }
      }
+    }
+   },
+   "AccessControl/GateStatus": {
+    "response": {
+     "GateStatus": {
+      "remoteControlRecvModule": "Normal",
+      "caseTempUnit": "Centigrade",
+      "powerSupplyMode": "ACPower",
+      "permissionBoardSyncStatus": "normal"
+     }
+    }
+   },
+   "AccessControl/PersonnelChannelStatusOverview?format=json": {
+    "response": {
+     "mainChannelControllerStatus": "normal",
+     "IRTriggerStatus": "notTriggered",
+     "alarmInStatus": [],
+     "alarmOutStatus": [],
+     "fireTriggerStatus": "notTriggered",
+     "componentTriggerStatusNum": 0,
+     "componentAbnormalStatusNum": 0
     }
    }
   }

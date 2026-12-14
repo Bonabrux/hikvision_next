@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.components.binary_sensor import ENTITY_ID_FORMAT as BINARY_SENSOR_ENTITY_ID_FORMAT
-from homeassistant.components.sensor import ENTITY_ID_FORMAT, SensorDeviceClass, SensorEntity
+from homeassistant.components.sensor import ENTITY_ID_FORMAT, SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import PERCENTAGE, UnitOfElectricPotential, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
@@ -21,6 +21,7 @@ from .const import (
 )
 from .gate import GateEntity
 from .isapi import Peripheral, StorageInfo, Zone
+from .isapi.const import GATE_LOG_COUNTERS
 
 NOTIFICATION_HOST_KEYS = [
     "protocol_type",
@@ -87,6 +88,11 @@ async def async_setup_entry(
         entities.append(GateStatusSensor(gate_coordinator, "status"))
         if gate_coordinator.data.get("temperature") is not None:
             entities.append(GateTemperatureSensor(gate_coordinator, "temperature"))
+        if gate_coordinator.data.get("fault_count") is not None:
+            entities.append(GateFaultCountSensor(gate_coordinator, "fault_count"))
+        for key in GATE_LOG_COUNTERS:
+            if gate_coordinator.data.get(key) is not None:
+                entities.append(GateLogCounterSensor(gate_coordinator, key))
 
     if entities:
         async_add_entities(entities, True)
@@ -103,6 +109,37 @@ class GateStatusSensor(GateEntity, SensorEntity):
     def native_value(self) -> str | None:
         """Return the gate position."""
         return self.value
+
+
+class GateFaultCountSensor(GateEntity, SensorEntity):
+    """Number of gate components currently reporting a fault."""
+
+    _attr_icon = "mdi:alert-circle-outline"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def native_value(self) -> int | None:
+        """Return the number of faulty components."""
+        return self.value
+
+
+class GateLogCounterSensor(GateEntity, SensorEntity):
+    """Occurrences of an event in the gate's own log, which keeps recording while it is offline."""
+
+    _attr_icon = "mdi:counter"
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def native_value(self) -> int | None:
+        """Return the number of occurrences."""
+        return self.value
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        """Return when it last happened."""
+        return {"last_event": self.coordinator.data.get(f"{self.key}_last")}
 
 
 class GateTemperatureSensor(GateEntity, SensorEntity):

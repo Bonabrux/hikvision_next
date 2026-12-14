@@ -1,13 +1,15 @@
 """Tests for gate openers (DS-K3GL606WX sliding gate)."""
 
 import homeassistant.helpers.entity_registry as er
+import httpx
 import pytest
 import respx
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.hikvision_next.const import DOMAIN
+from custom_components.hikvision_next.const import DOMAIN, GATE_COORDINATOR
+from custom_components.hikvision_next.coordinator import GATE_TOLERATED_FAILURES
 from tests.conftest import TEST_HOST
 
 MODEL = "DS-K3GL606WX-WB"
@@ -57,3 +59,69 @@ async def test_gate(hass: HomeAssistant, init_integration: MockConfigEntry) -> N
         "button", "press", {ATTR_ENTITY_ID: entity_id(hass, "button", "pedestrian")}, blocking=True
     )
     assert "<cmd>pedestrian</cmd>" in route.calls.last.request.content.decode()
+
+
+@pytest.mark.parametrize("init_integration", [MODEL], indirect=True)
+async def test_gate_diagnostics(hass: HomeAssistant, init_integration: MockConfigEntry) -> None:
+    """Tamper, fault and log counter entities follow what the gate reports."""
+
+    def state(platform: str, key: str) -> str:
+        return hass.states.get(entity_id(hass, platform, key)).state
+
+    faults = ["tamper", "motor_sensor_fault", "obstruction", "controller_fault", "photocell", "fire_input"]
+    for key in [*faults, "remote_receiver_fault"]:
+        assert state("binary_sensor", key) == "off", key
+    assert state("binary_sensor", "motor_encoder") == "on"
+    assert state("sensor", "fault_count") == "0"
+    for key in ["open_count", "tamper_count", "power_outage_count"]:
+        assert state("sensor", key) == "11"
+    outages = hass.states.get(entity_id(hass, "sensor", "power_outage_count"))
+    assert outages.attributes["last_event"] == "2026-12-14T00:06:25-03:00"
+
+    respx.get(f"{TEST_HOST}/ISAPI/AccessControl/GateRelatedPartsStatus").respond(
+        text="<GateRelatedPartsStatus><MasterChannelController><motorSensor>Abnormal</motorSensor>"
+        "<dropArm>Abnormal</dropArm><AntiDismantleStatus>1</AntiDismantleStatus>"
+        "<controllerStatus>abnormal</controllerStatus><motorEncoderOnlineStatus>offline</motorEncoderOnlineStatus>"
+        "</MasterChannelController></GateRelatedPartsStatus>"
+    )
+    respx.get(f"{TEST_HOST}/ISAPI/AccessControl/PersonnelChannelStatusOverview?format=json").respond(
+        json={"IRTriggerStatus": "triggered", "fireTriggerStatus": "triggered", "componentAbnormalStatusNum": 2}
+    )
+    await init_integration.runtime_data.coordinators[GATE_COORDINATOR].async_refresh()
+    await hass.async_block_till_done()
+    for key in faults:
+        assert state("binary_sensor", key) == "on", key
+    assert state("binary_sensor", "motor_encoder") == "off"
+    assert state("sensor", "fault_count") == "2"
+
+
+@pytest.mark.parametrize("init_integration", [MODEL], indirect=True)
+async def test_gate_tolerates_isolated_failures(hass: HomeAssistant, init_integration: MockConfigEntry) -> None:
+    """A few failed polls keep the last state; a longer outage makes the gate unavailable, then it recovers."""
+
+    coordinator = init_integration.runtime_data.coordinators[GATE_COORDINATOR]
+    cover = entity_id(hass, "cover", "cover")
+    url = f"{TEST_HOST}/ISAPI/AccessControl/AcsWorkStatus?format=json"
+
+    respx.get(url).mock(side_effect=httpx.ConnectTimeout("offline"))
+    for _ in range(GATE_TOLERATED_FAILURES):
+        await coordinator.async_refresh()
+        assert hass.states.get(cover).state == "closed"
+    await coordinator.async_refresh()
+    assert hass.states.get(cover).state == "unavailable"
+
+    respx.get(url).respond(json={"AcsWorkStatus": {"doorRealStatusList": [{"doorRealStatus": ["open"]}]}})
+    await coordinator.async_refresh()
+    assert hass.states.get(cover).state == "open"
+
+
+@pytest.mark.parametrize("init_integration", [MODEL], indirect=True)
+async def test_gate_survives_unsupported_endpoints(hass: HomeAssistant, init_integration: MockConfigEntry) -> None:
+    """Optional endpoints a gate model refuses don't take the gate position down."""
+
+    for endpoint in ["GateRelatedPartsStatus", "PersonnelChannelStatusOverview?format=json"]:
+        respx.get(f"{TEST_HOST}/ISAPI/AccessControl/{endpoint}").respond(status_code=404)
+    coordinator = init_integration.runtime_data.coordinators[GATE_COORDINATOR]
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success
+    assert hass.states.get(entity_id(hass, "cover", "cover")).state == "closed"

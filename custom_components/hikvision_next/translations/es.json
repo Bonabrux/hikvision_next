@@ -97,6 +97,34 @@
       },
       "gate_emergency_stop": {
         "name": "Parada de emergencia"
+      },
+      "gate_tamper": {
+        "name": "Tamper"
+      },
+      "gate_motor_sensor_fault": {
+        "name": "Sensor del motor"
+      },
+      "gate_motor_encoder": {
+        "name": "Encoder del motor"
+      },
+      "gate_obstruction": {
+        "name": "Obstrucción"
+      },
+      "gate_controller_fault": {
+        "name": "Placa controladora"
+      },
+      "gate_remote_receiver_fault": {
+        "name": "Receptor de controles remotos"
+      },
+      "gate_fire_input": {
+        "name": "Entrada de incendio"
+      },
+      "gate_photocell": {
+        "name": "Fotocélula",
+        "state": {
+          "on": "Obstruida",
+          "off": "Libre"
+        }
       }
     },
     "switch": {
@@ -221,6 +249,18 @@
       },
       "gate_temperature": {
         "name": "Temperatura del controlador"
+      },
+      "gate_fault_count": {
+        "name": "Componentes en falla"
+      },
+      "gate_open_count": {
+        "name": "Aperturas"
+      },
+      "gate_tamper_count": {
+        "name": "Alarmas de tamper"
+      },
+      "gate_power_outage_count": {
+        "name": "Cortes de energía"
       }
     },
     "image": {

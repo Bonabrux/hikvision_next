@@ -87,6 +87,12 @@ def mock_device_endpoints(model, device_url=TEST_HOST):
             content=b"",
         )
 
+    # Gate openers are asked for the total of a few event types in their log
+    if "AccessControl/GateStatus" in endpoints:
+        respx.post(f"{device_url}/ISAPI/AccessControl/AcsEvent?format=json").respond(
+            json={"AcsEvent": {"totalMatches": 11, "InfoList": [{"time": "2026-12-14T00:06:25-03:00"}]}}
+        )
+
     for endpoint, data in endpoints.items():
         url = f"{device_url}/ISAPI/{endpoint}"
         if status_code := data.get("status_code"):
