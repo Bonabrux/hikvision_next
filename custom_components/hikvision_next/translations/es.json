@@ -125,6 +125,12 @@
           "on": "Obstruida",
           "off": "Libre"
         }
+      },
+      "pir": {
+        "name": "PIR"
+      },
+      "thermometry": {
+        "name": "Termometría"
       }
     },
     "switch": {
@@ -175,6 +181,12 @@
       },
       "gate_lock": {
         "name": "Bloqueo"
+      },
+      "pir": {
+        "name": "Detección PIR"
+      },
+      "thermometry": {
+        "name": "Detección de termometría"
       }
     },
     "camera": {
